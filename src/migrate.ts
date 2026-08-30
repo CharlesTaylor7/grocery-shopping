@@ -36,6 +36,7 @@ export function migrate(
       { keyPath: 'id', autoIncrement: true })
 
     store_items.createIndex("store_id", "store_id")
+
   }
 }
 
