@@ -1,13 +1,11 @@
 import { openIndexedDb } from "@/indexed-db";
-import { exportNeonData } from "@/migrate";
 import { createRootRoute, Link, Outlet } from "@tanstack/solid-router";
 import { Notyf } from "notyf";
 
 export const Route = createRootRoute({
   component: RootComponent,
   async beforeLoad() {
-    const neon = await exportNeonData();
-    const db = await openIndexedDb(neon);
+    const db = await openIndexedDb();
     return ({ db });
   },
   context() {
