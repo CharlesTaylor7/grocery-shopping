@@ -7,25 +7,47 @@ declare global {
   }
 }
 
-export function jsx(type, props, ...rest) {
+export function jsx(type: any, props: any) {
+  console.log(props.children);
   if (typeof type === 'function') {
-    console.log(rest);
     return type(props);
   }
   else if (typeof type === 'string') {
     const el = document.createElement(type, {});
+    const { ref, children, ...rest } = props;
 
-    el.setAttribute("hello", "world");
+    for (const [key, val] of Object.entries(rest)) {
+      if (typeof val === 'function') {
+        el.addEventListener(key.slice(2).toLowerCase() as any, val as any)
+      }
+      else {
+        el.setAttribute(key, val as string);
+      }
+    }
+
+    if (Array.isArray(children)) {
+      for (const child of children) {
+        if (child) {
+          el.append(child);
+        }
+      }
+    } else if (children) {
+      el.append(children);
+    }
+
+    if (ref !== undefined) {
+      if (typeof ref === 'function') {
+        ref(el);
+      }
+      else {
+        throw new Error("only callback refs are supported")
+      }
+    }
+
     return el;
-
   }
-  else {
-    console.log(type, typeof type);
-  }
-  console.log(props, rest);
-
 }
 
-export function jsxs(type, props, ...rest) {
-  console.log("jsxs", type, props, rest);
-}
+// export function jsxs(type, props, ...rest) {
+//   console.log("jsxs", type, props, rest);
+// }
