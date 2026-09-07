@@ -10,11 +10,15 @@ import For from '@/components/For';
 // no automatic state rerenders like solid or react.
 interface Props {
   db: IDBDatabase
-  store: { id: number, name: string }
+  store: Store,
   items: StoreItem[];
 }
 
-export default function Page(props: Props) {
+export function loader(store: Store, db: IDBDatabase): Promise<StoreItem[]> {
+  return promisify(readTransaction(db, "store_items").index("store_id").getAll(store.id))
+}
+
+export function Page(props: Props) {
   const getNeeded = () =>
     props.items.filter(item => !item.last_got_at)
       .toSorted((a, b) => a.order - b.order)

@@ -1,32 +1,46 @@
 import { promisify, readTransaction, writeTransaction } from '@/indexed-db';
 import { Store } from '@/migrate';
-import { createFileRoute, Link, useRouter } from '@tanstack/solid-router'
-import { For, createSignal } from 'solid-js';
+import For from '@/components/For';
 
+interface Props {
+  db: IDBDatabase
+  stores: Store[],
+}
 
-export const Route = createFileRoute("/stores")({
-  component: RouteComponent,
-  async loader({ context }) {
-    const stores = await promisify<Store[]>(
-      readTransaction(context.db, "stores").index("name").getAll());
-    return ({ stores })
-  }
-});
+export async function loader(db: IDBDatabase): Promise<Store[]> {
+  const stores =
+    await promisify(readTransaction(db, "stores").index("name").getAll())
+  return stores;
+}
 
-function RouteComponent() {
-  const context = Route.useRouteContext();
-  const loader = Route.useLoaderData();
-  const router = useRouter();
-  const [getName, setName] = createSignal('');
+export function Page(props: Props) {
+  let input: HTMLInputElement;
   async function createStore() {
-    const name = getName();
-    setName('');
-    await promisify(
-      writeTransaction(context().db, "stores")
-        .add({ name })
+    const name = input.value;
+    if (!name) return;
+    const id = await promisify(
+      writeTransaction(props.db, "stores").add({ name })
     );
-    router.invalidate();
+    input.value = '';
+    document.startViewTransition(() =>
+      document.querySelector("#store-list")?.appendChild(
+        <Store store={{ id, name }} />
+      )
+    );
   }
+
+  function Store(props: { store: Store }) {
+    return <a
+      class="btn btn-ghost"
+      href={`#/store/${props.store.id}`}
+    >
+      <h2>
+        {props.store.name}
+      </h2>
+    </a>
+
+  }
+
   return (
     <div>
       <input
@@ -34,35 +48,22 @@ function RouteComponent() {
         name="name"
         id="name"
         placeholder="Store Name"
-        value={getName()}
-        onInput={(e) => void setName(e.currentTarget.value)}
-        onKeyDown={(e) => e.code === "Enter" && getName()
+        ref={(el) => void (input = el)}
+        onKeyDown={(e) => e.code === "Enter"
           ? createStore()
           : null
         }
       />
       <button
-        disabled={!getName()}
         type="button"
         class="btn btn-primary"
         onClick={createStore}
       >
         + New Store
       </button>
-      <div class="flex flex-col items-start">
-        <For each={loader().stores}>
-          {(s) =>
-            <Link
-              class="btn btn-ghost"
-              viewTransition
-              to="/store/$storeId"
-              params={{ storeId: s.id.toString() }}
-            >
-              <h2>
-                {s.name}
-              </h2>
-            </Link>
-          }
+      <div id="store-list" class="flex flex-col items-start">
+        <For each={props.stores}>
+          {(s) => <Store store={s} />}
         </For>
       </div>
     </div>
