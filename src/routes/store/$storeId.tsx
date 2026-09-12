@@ -102,7 +102,7 @@ function RouteComponent() {
         const newItem = { description: '', order, store_id: loader().store.id }
 
         await promisify(writeTransaction(db, "store_items").add(newItem));
-        reload();
+        router.invalidate();
       }
     }
     else if (e.code === 'Backspace') {
@@ -112,7 +112,7 @@ function RouteComponent() {
         const id = Number(el.dataset.id)
         focus.set(f => f - 1);
         await promisify(writeTransaction(db, "store_items").delete(id));
-        reload();
+        router.invalidate();
       }
     }
     else if (e.code === 'ArrowUp') {
@@ -137,7 +137,7 @@ function RouteComponent() {
     focus.set(untrack(getNeeded).length);
 
     await promisify(writeTransaction(db, "store_items").add(item));
-    reload();
+    router.invalidate();
   }
 
   const manager = new DragDropManager();
