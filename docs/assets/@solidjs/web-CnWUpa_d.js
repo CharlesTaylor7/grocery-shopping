@@ -1,6 +1,6 @@
-import { _ as createRoot, a as flatten, c as createMemo$1, d as onCleanup, g as untrack, h as runWithOwner, i as createLoadingBoundary$1, l as createRenderEffect$1, m as setContext, n as omit, o as mapArray, p as getContext, r as createErrorBoundary$1, s as createEffect$1, u as createSignal$1, v as getOwner, y as flush } from "./signals-Ckwt8Og4.js";
+import { _ as untrack, a as flatten, b as flush, c as createEffect$1, d as createSignal$1, f as onCleanup, g as runWithOwner, h as setContext, i as createErrorBoundary$1, l as createMemo$1, m as getContext, n as mergeSources, o as mapArray, r as omit, s as $PROXY, u as createRenderEffect$1, v as createRoot, y as getOwner } from "./signals-0zgpxCjg.js";
 
-//#region node_modules/.pnpm/solid-js@2.0.0-rc.4/node_modules/solid-js/dist/solid.js
+//#region node_modules/.pnpm/solid-js@2.0.0-rc.8/node_modules/solid-js/dist/solid.js
 var IS_DEV = false;
 function createContext(defaultValue, options) {
 	const id = Symbol(options && options.name || "");
@@ -39,7 +39,6 @@ var _createSignal;
 var _createErrorBoundary;
 var _createRenderEffect;
 var _createEffect;
-var _createLoadingBoundary;
 var createMemo = (...args) => {
 	return (_createMemo || createMemo$1)(...args);
 };
@@ -49,8 +48,7 @@ var createSignal = (...args) => {
 var createErrorBoundary = (...args) => (_createErrorBoundary || createErrorBoundary$1)(...args);
 var createRenderEffect = (...args) => (_createRenderEffect || createRenderEffect$1)(...args);
 var createEffect = (...args) => (_createEffect || createEffect$1)(...args);
-var createLoadingBoundary = (fn, fallback, options) => (_createLoadingBoundary || createLoadingBoundary$1)(fn, fallback, options);
-function createComponent(Comp, props) {
+function createComponent(Comp, props, name) {
 	return untrack(() => Comp(props || {}));
 }
 var narrowedError = (name) => `Stale read from <${name}>.`;
@@ -61,15 +59,9 @@ function For(props) {
 	} : { keyed: props.keyed };
 	const owner = getOwner();
 	let mapped;
-	const list = () => {
-		if (mapped === void 0) mapped = runWithOwner(owner, () => mapArray(() => props.each, props.children, options));
-		return mapped();
-	};
-	if (props.keyed !== false && !("fallback" in props) && props.children.length < 2) list.$ll = {
-		each: () => props.each,
-		row: props.children,
-		keyed: props.keyed
-	};
+	const create = () => runWithOwner(owner, () => mapArray(() => props.each, props.children, options));
+	if (sharedConfig.hydrating) mapped = create();
+	const list = () => (mapped ?? (mapped = create()))();
 	return list;
 }
 function Show(props) {
@@ -140,13 +132,9 @@ function Errored(props) {
 		return typeof f === "function" && f.length ? f(err, reset) : f;
 	});
 }
-function Loading(props) {
-	const onOpt = "on" in props ? { on: () => props.on } : void 0;
-	return createLoadingBoundary(() => props.children, () => props.fallback, onOpt);
-}
 
 //#endregion
-//#region node_modules/.pnpm/@solidjs+web@2.0.0-rc.4_solid-js@2.0.0-rc.4/node_modules/@solidjs/web/dist/web.js
+//#region node_modules/.pnpm/@solidjs+web@2.0.0-rc.8_solid-js@2.0.0-rc.8/node_modules/@solidjs/web/dist/web.js
 var DOMWithState = {
 	INPUT: {
 		value: 1,
@@ -330,11 +318,12 @@ var transparentOptions = {
 };
 var syncOptions = { sync: true };
 function effect(fn, effectFn, options) {
-	createRenderEffect(fn, effectFn, options ? {
+	const nodeOptions = options ? {
 		sync: true,
 		...options,
 		transparent: !options.scope
-	} : transparentOptions);
+	} : transparentOptions;
+	createRenderEffect(fn, effectFn, nodeOptions);
 }
 function memo(fn) {
 	return createMemo(() => fn(), syncOptions);
@@ -432,8 +421,9 @@ function reconcileArrays(parentNode, a, b, marker) {
 }
 var FLASH_COOKIE = "flash";
 var FLASH_MATCHER = new RegExp(`(?:^|;\\s*)${FLASH_COOKIE}=([^;]+)`);
-var listDriver;
 var $$EVENT_OWNER = "_$SOLID_EVENT_OWNER";
+var $$EVENT_TUPLE = Symbol();
+var hasOwn = Object.prototype.hasOwnProperty;
 var INNER_OWNED = {};
 var delegatedEvents = /* @__PURE__ */ new Set();
 var delegatedContainers = /* @__PURE__ */ new Map();
@@ -539,8 +529,16 @@ function claimElement(node) {
 }
 function setAttribute(node, name, value) {
 	if (isHydrating(node)) return;
+	const selectMultiple = name === "multiple" && node.localName === "select";
 	if (value == null || value === false) node.removeAttribute(name);
-	else node.setAttribute(name, value === true ? "" : value);
+	else {
+		node.setAttribute(name, value === true ? "" : value);
+		if (selectMultiple && !node._$multiple) {
+			const options = node.options;
+			for (let i = 0; i < options.length; i++) if (options[i].defaultSelected) options[i].selected = true;
+		}
+	}
+	if (selectMultiple) node._$multiple = true;
 	if (claimHandlers !== null && (name === "href" || name === "action")) claimElement(node);
 }
 function setAttributeNS(node, namespace, name, value) {
@@ -549,22 +547,32 @@ function setAttributeNS(node, namespace, name, value) {
 	else node.setAttributeNS(namespace, name, value === true ? "" : value);
 }
 function className(node, value, prev) {
-	if (isHydrating(node)) return;
+	if (typeof value === "number") value = "" + value;
+	if (typeof prev === "number") prev = "" + prev;
+	if (isHydrating(node)) {
+		node._$classes = value && typeof value === "object" ? classListToObject(value) : void 0;
+		return;
+	}
 	if (value == null || value === false) {
-		prev && node.removeAttribute("class");
+		if (prev || node._$classes) {
+			node.removeAttribute("class");
+			node._$classes = void 0;
+		}
 		return;
 	}
 	if (typeof value === "string") {
+		node._$classes = void 0;
 		value !== prev && node.setAttribute("class", value);
 		return;
 	}
+	let applied;
 	if (typeof prev === "string") {
-		prev = {};
+		applied = {};
 		node.removeAttribute("class");
-	} else prev = classListToObject(prev || {});
+	} else applied = node._$classes || classListToObject(prev || {});
 	value = classListToObject(value);
-	const classKeys = Object.keys(value || {});
-	const prevKeys = Object.keys(prev);
+	const classKeys = Object.keys(value);
+	const prevKeys = Object.keys(applied);
 	let i, len;
 	for (i = 0, len = prevKeys.length; i < len; i++) {
 		const key = prevKeys[i];
@@ -573,22 +581,34 @@ function className(node, value, prev) {
 	}
 	for (i = 0, len = classKeys.length; i < len; i++) {
 		const key = classKeys[i], classValue = !!value[key];
-		if (!key || key === "undefined" || prev[key] === classValue || !classValue) continue;
+		if (!key || key === "undefined" || applied[key] === classValue || !classValue) continue;
 		node.classList.add(key);
 	}
+	node._$classes = value;
 }
 function addEvent(node, name, handler, delegate) {
 	if (delegate) {
+		const key = `$$${name}`;
+		let data;
 		if (Array.isArray(handler)) {
-			node[`$$${name}`] = handler[0];
-			node[`$$${name}Data`] = handler[1];
-		} else node[`$$${name}`] = handler;
-	} else if (Array.isArray(handler)) {
+			data = handler[1];
+			node[key] = handler[0];
+		} else node[key] = handler;
+		node[`${key}Data`] = data;
+		return;
+	}
+	if (Array.isArray(handler)) {
 		const handlerFn = handler[0];
-		node.addEventListener(name, handler[0] = (e) => handlerFn.call(node, handler[1], e));
-	} else node.addEventListener(name, handler, typeof handler !== "function" && handler);
+		const listener = (e) => handlerFn.call(node, handler[1], e);
+		listener[$$EVENT_TUPLE] = handler;
+		node.addEventListener(name, listener);
+		return listener;
+	}
+	node.addEventListener(name, handler, typeof handler !== "function" && handler);
+	return handler;
 }
 function style(node, value, prev) {
+	if (isHydrating(node)) return;
 	if (!value) {
 		if (prev || node._$styles) {
 			setAttribute(node, "style");
@@ -608,11 +628,12 @@ function style(node, value, prev) {
 	let applied = node._$styles;
 	if (!applied) applied = node._$styles = prev ? { ...prev } : {};
 	let v, s;
-	for (s in applied) if (value[s] == null) {
+	for (s in applied) if (!hasOwn.call(value, s) || value[s] == null) {
 		nodeStyle.removeProperty(s);
 		delete applied[s];
 	}
 	for (s in value) {
+		if (!hasOwn.call(value, s)) continue;
 		v = value[s];
 		if (v != null && v !== applied[s]) {
 			nodeStyle.setProperty(s, v);
@@ -620,22 +641,55 @@ function style(node, value, prev) {
 		}
 	}
 }
-function spread(node, props = {}, skipChildren) {
+function readShallow(value) {
+	if (value === null || typeof value !== "object") return value;
+	if (Array.isArray(value)) return value.map(readShallow);
+	if (value[$PROXY] !== value) return value;
+	const keys = ownKeys(value);
+	const out = {};
+	for (let i = 0; i < keys.length; i++) {
+		const k = keys[i];
+		if (typeof k === "string") out[k] = value[k];
+	}
+	return out;
+}
+function ownKeys(o) {
+	return o[$PROXY] === o ? Reflect.ownKeys(o) : Object.keys(o);
+}
+function spread(node, props, skipChildren) {
 	const prevProps = {};
-	if (!skipChildren) insert(node, () => props.children);
+	const get = () => (typeof props === "function" ? props() : props) ?? {};
+	if (!skipChildren) insert(node, () => {
+		const source = get();
+		return hasOwn.call(source, "children") ? source.children : void 0;
+	});
 	effect(() => {
-		const r = props.ref;
+		const source = get();
+		const r = hasOwn.call(source, "ref") && source.ref;
 		(typeof r === "function" || Array.isArray(r)) && ref(() => r, node);
 	}, () => {});
 	effect(() => {
+		const source = get();
 		const newProps = {};
-		for (const prop in props) {
-			if (prop === "children" || prop === "ref") continue;
-			newProps[prop] = props[prop];
+		const sources = mergeSources(source);
+		if (sources !== void 0) for (let i = 0; i < sources.length; i++) {
+			let s = sources[i];
+			if (typeof s === "function") s = s();
+			if (s != null) collectProps(newProps, s);
 		}
+		else collectProps(newProps, source);
 		return newProps;
 	}, (props) => assign(node, props, true, prevProps, true));
 	return prevProps;
+}
+function collectProps(out, s) {
+	const keys = ownKeys(s);
+	for (let i = 0; i < keys.length; i++) {
+		const prop = keys[i];
+		if (typeof prop !== "string" || prop === "children" || prop === "ref") continue;
+		const v = s[prop];
+		out[prop] = prop === "style" || prop === "class" ? readShallow(v) : v;
+	}
 }
 function applyRef(r, element) {
 	Array.isArray(r) ? r.flat(Infinity).forEach((f) => f && f(element)) : r(element);
@@ -651,11 +705,6 @@ function insert(parent, accessor, marker, initial, options) {
 	const host = options && options.host;
 	if (multi && !initial) initial = [];
 	if (hydrationRt !== null) initial = hydrationRt.claimInitial(parent, multi, initial);
-	if (listDriver !== void 0 && typeof accessor === "function" && accessor.$ll !== void 0) {
-		const listAccessor = accessor;
-		const owner = getOwner();
-		if (listDriver(parent, accessor, marker, () => runWithOwner(owner, () => insert(parent, () => listAccessor(), marker, marker !== void 0 ? [] : void 0, options)))) return;
-	}
 	if (typeof accessor !== "function") {
 		accessor = normalize(accessor, initial, multi, true);
 		if (typeof accessor !== "function") {
@@ -748,7 +797,7 @@ function flattenClassList(list, result) {
 		const item = list[i];
 		if (Array.isArray(item)) flattenClassList(item, result);
 		else if (typeof item === "object" && item != null) Object.assign(result, item);
-		else if (item || item === 0) result[item] = true;
+		else if (typeof item !== "boolean" && (item || item === 0)) result[item] = true;
 	}
 }
 function assignProp(node, prop, value, prev, skipRef, nodeName) {
@@ -764,12 +813,13 @@ function assignProp(node, prop, value, prev, skipRef, nodeName) {
 		const name = prop.slice(2).toLowerCase();
 		const delegate = DelegatedEvents.has(name);
 		if (!delegate && prev) {
-			const h = Array.isArray(prev) ? prev[0] : prev;
-			node.removeEventListener(name, h);
+			if (Array.isArray(value) && typeof prev === "function" && prev[$$EVENT_TUPLE] === value) return prev;
+			node.removeEventListener(name, prev, typeof prev !== "function" && prev);
 		}
 		if (delegate || value) {
-			addEvent(node, name, value, delegate);
+			const attached = addEvent(node, name, value, delegate);
 			delegate && delegateEvents([name]);
+			if (!delegate) return attached;
 		}
 	} else if (hasNamespace && prop.slice(0, 5) === "prop:" || ChildProperties.has(prop) || DOMWithState[nodeName]?.[prop]) {
 		if (hasNamespace) prop = prop.slice(5);
@@ -812,7 +862,7 @@ function eventHandler(e, container, state) {
 		}
 		if (handler && !node.disabled) {
 			const data = node[`${key}Data`];
-			data !== void 0 ? handler.call(node, data, e) : handler.call(node, e);
+			data !== void 0 ? handler.call(node, data, e) : typeof handler === "function" ? handler.call(node, e) : handler.handleEvent(e);
 			if (e.cancelBubble) return;
 		}
 		node.host && typeof node.host !== "string" && !node.host._$host && node.contains(e.target) && retarget(node.host);
@@ -910,7 +960,7 @@ function normalize(value, current, multi, doNotUnwrap) {
 	if (multi && !Array.isArray(value)) value = [value != null ? value : ""];
 	if (sharedConfig.hydrating && Array.isArray(value)) for (let i = 0, len = value.length; i < len; i++) {
 		const item = value[i], prev = current && current[i], t = typeof item;
-		if ((t === "string" || t === "number") && prev && prev.nodeType === 3) value[i] = prev;
+		if ((t === "string" || t === "number") && prev && prev.nodeType === 3 && isHydrating(prev)) value[i] = prev;
 	}
 	return value;
 }
@@ -977,7 +1027,7 @@ var COMPONENT_BINDING = Symbol.for("solid.component-binding");
 function bindingOf(value) {
 	return value !== null && (typeof value === "function" || typeof value === "object") && value[COMPONENT_BINDING] || void 0;
 }
-function dynamic(source) {
+function dynamic(source, _options) {
 	let latest = 0;
 	const sites = /* @__PURE__ */ new Set();
 	let deliveredAddress;
@@ -1029,4 +1079,4 @@ function createElement(tagName, is = void 0) {
 }
 
 //#endregion
-export { createMemo as C, useContext as E, createEffect as S, sharedConfig as T, Show as _, effect as a, createComponent as b, ref as c, spread as d, template as f, Match as g, Loading as h, delegateEvents as i, render as l, For as m, addEvent as n, insert as o, Errored as p, claimElement as r, memo as s, Dynamic as t, setAttribute as u, Switch as v, createSignal as w, createContext as x, children as y };
+export { createSignal as C, createMemo as S, useContext as T, Switch as _, effect as a, createContext as b, ref as c, spread as d, template as f, Show as g, Match as h, delegateEvents as i, render as l, For as m, addEvent as n, insert as o, Errored as p, claimElement as r, memo as s, Dynamic as t, setAttribute as u, children as v, sharedConfig as w, createEffect as x, createComponent as y };

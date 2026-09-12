@@ -1,9 +1,7 @@
-import { t as createAuthClient } from "./@neondatabase/auth-1P38V69J.js";
-import { d as onCleanup, f as onSettled, g as untrack } from "./@solidjs/signals-Ckwt8Og4.js";
-import { C as createMemo, S as createEffect, a as effect, b as createComponent, c as ref, f as template, i as delegateEvents, l as render, m as For, n as addEvent, o as insert, r as claimElement, s as memo, u as setAttribute, w as createSignal } from "./@solidjs/web-tMMZ5uIY.js";
+import { _ as untrack, f as onCleanup, p as onSettled } from "./@solidjs/signals-0zgpxCjg.js";
+import { C as createSignal, S as createMemo, a as effect, c as ref, f as template, i as delegateEvents, l as render, m as For, n as addEvent, o as insert, r as claimElement, s as memo, u as setAttribute, x as createEffect, y as createComponent } from "./@solidjs/web-CnWUpa_d.js";
 import { n as createHashHistory } from "./@tanstack/history-Dlc5q7Fh.js";
-import { a as createRootRoute, c as Link, i as createFileRoute, l as useRouter, n as createRouter, o as useRouteContext, r as Outlet, s as useNavigate, t as RouterProvider } from "./@tanstack/solid-router-pdioD-jW.js";
-import { t as Notyf } from "./notyf-nqSa4uZf.js";
+import { a as createRootRoute, c as useRouter, i as createFileRoute, n as createRouter, o as useNavigate, r as Outlet, s as Link, t as RouterProvider } from "./@tanstack/solid-router-BDq3gY8C.js";
 import { i as DragDropManager, n as Sortable2, r as isSortable, t as OptimisticSortingPlugin } from "./@dnd-kit/dom-DNsmXVvQ.js";
 import { t as debounce } from "./@tanstack/pacer-Dg14kScN.js";
 
@@ -41,79 +39,19 @@ import { t as debounce } from "./@tanstack/pacer-Dg14kScN.js";
 //#endregion
 //#region src/migrate.ts
 var SCHEMA = "grocery-shopping";
-function migrate(event, db, tx, neon) {
+function migrate(event, db, tx) {
 	if (event.oldVersion < 1) {
 		indexedDB.deleteDatabase("groceries");
-		const stores = db.createObjectStore("stores", {
+		db.createObjectStore("stores", {
 			keyPath: "id",
 			autoIncrement: true
-		});
-		stores.createIndex("name", "name");
-		const store_items = db.createObjectStore("store_items", {
+		}).createIndex("name", "name");
+		db.createObjectStore("store_items", {
 			keyPath: "id",
 			autoIncrement: true
-		});
-		store_items.createIndex("store_id", "store_id");
-		for (const store of neon.stores) stores.add(store);
-		for (const item of neon.items) store_items.add(item);
+		}).createIndex("store_id", "store_id");
 	}
 }
-async function exportNeonData() {
-	const token = await createAuthClient(NEON_AUTH_URL, { allowAnonymous: true }).getAnonymousToken();
-	const queryResult = await new DataClient(token.data.token).get("stores", { "select": "name,items:store_items(description, got, order, last_got_at)" });
-	let store_id = 1;
-	let item_id = 1;
-	const stores = [];
-	const items = [];
-	for (const store of queryResult) {
-		if (!store.name) continue;
-		for (const item of store.items) {
-			if (!item.description) continue;
-			items.push({
-				id: item_id++,
-				store_id,
-				description: item.description,
-				order: item.order,
-				last_got_at: importDate(item.last_got_at)
-			});
-		}
-		stores.push({
-			id: store_id++,
-			name: store.name
-		});
-	}
-	return {
-		stores,
-		items
-	};
-}
-function importDate(str) {
-	if (!str) return null;
-	return new Date(str);
-}
-var NEON_AUTH_URL = "https://ep-red-morning-awzkc1lp.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth";
-var NEON_DATA_URL = "https://ep-red-morning-awzkc1lp.apirest.c-12.us-east-1.aws.neon.tech/neondb/rest/v1";
-var DataClient = class {
-	token;
-	constructor(token) {
-		this.token = token;
-	}
-	headers() {
-		return {
-			"Content-Type": "application/json",
-			"Authorization": `Bearer ${this.token}`
-		};
-	}
-	async get(table, query, signal) {
-		const queryString = new URLSearchParams(query);
-		const url = `${NEON_DATA_URL}/${table}?${queryString}`;
-		return await (await fetch(url, {
-			method: "GET",
-			headers: this.headers(),
-			signal
-		})).json();
-	}
-};
 
 //#endregion
 //#region src/indexed-db.ts
@@ -123,7 +61,7 @@ function readTransaction(db, store) {
 function writeTransaction(db, store) {
 	return db.transaction(store, "readwrite").objectStore(store);
 }
-function openIndexedDb(neon) {
+function openIndexedDb() {
 	return new Promise((resolve, reject) => {
 		const request = indexedDB.open(SCHEMA, 1);
 		request.onerror = () => {
@@ -137,7 +75,7 @@ function openIndexedDb(neon) {
 			resolve(db);
 		};
 		request.onupgradeneeded = (event) => {
-			migrate(event, request.result, request.transaction, neon);
+			migrate(event, request.result, request.transaction);
 		};
 	});
 }
@@ -150,39 +88,15 @@ function promisify(request) {
 
 //#endregion
 //#region src/routes/__root.tsx
-var _tmpl$$5 = /* @__PURE__ */ template(`<div><header class="bg-base-200 p-3 text-sm flex flex-row justify-between w-full"><div class="flex items-center justify-between w-full"><nav class="tabs items-center"><!><!></nav><span>Greetings Traveler</span></div></header><main class="p-3 overflow-y-scroll overflow-x-hidden">`);
+var _tmpl$$4 = /* @__PURE__ */ template(`<div><header class="bg-base-200 p-3 text-sm flex flex-row justify-between w-full"><div class="flex items-center justify-between w-full"><nav class="tabs items-center"><!><!></nav><span>Greetings Traveler</span></div></header><main class="p-3 overflow-y-scroll overflow-x-hidden">`);
 var Route$3 = createRootRoute({
 	component: RootComponent,
 	async beforeLoad() {
-		const neon = await exportNeonData();
-		return { db: await openIndexedDb(neon) };
-	},
-	context() {
-		return { notyf: new Notyf({
-			duration: 3e3,
-			position: {
-				x: "right",
-				y: "bottom"
-			},
-			types: [{
-				type: "warning",
-				background: "orange",
-				icon: {
-					className: "material-icons",
-					tagName: "i",
-					text: "warning"
-				}
-			}, {
-				type: "error",
-				background: "indianred",
-				duration: 2e3,
-				dismissible: true
-			}]
-		}) };
+		return { db: await openIndexedDb() };
 	}
 });
 function RootComponent() {
-	var _el$ = _tmpl$$5();
+	var _el$ = _tmpl$$4();
 	var _el$2 = _el$.firstChild;
 	var _el$4 = _el$2.firstChild.firstChild;
 	var _el$5 = _el$4.firstChild;
@@ -205,39 +119,23 @@ function RootComponent() {
 }
 
 //#endregion
-//#region src/components/bits/NyanCatButton.tsx
-var _tmpl$$4 = /* @__PURE__ */ template(`<button class="btn btn-accent">Click Me`);
-function NyanCatButton() {
-	const ctx = useRouteContext({ from: "__root__" });
-	var _el$ = _tmpl$$4();
-	_el$.$$click = () => ctx().notyf.open({
-		message: `<img src="/grocery-shopping/nyan.gif" />`,
-		duration: 2e3
-	});
-	return _el$;
-}
-delegateEvents(["click"]);
-
-//#endregion
 //#region src/routes/index.tsx
 var _tmpl$$3 = /* @__PURE__ */ template(`<div class="flex flex-col gap-4 items-start"><div>Welcome to my web zone!</div><details class="mt-10 cursor-pointer"><summary>Release info</summary><div class=italic><div>Last Released: </div><a>Git Commit: `);
 var Route$2 = createFileRoute("/")({ component: RouteComponent$2 });
 function RouteComponent$2() {
 	var _el$ = _tmpl$$3();
-	var _el$2 = _el$.firstChild;
-	var _el$6 = _el$2.nextSibling.firstChild.nextSibling.firstChild;
+	var _el$6 = _el$.firstChild.nextSibling.firstChild.nextSibling.firstChild;
 	_el$6.firstChild;
 	var _el$8 = _el$6.nextSibling;
 	_el$8.firstChild;
-	insert(_el$, createComponent(NyanCatButton, {}), _el$2.nextSibling);
 	insert(_el$6, () => {
-		return "2026-09-01 at  9:49am";
+		return "2026-09-12 at  2:26pm";
 	}, null);
 	claimElement(_el$8);
 	insert(_el$8, () => {
-		return "\x1B[38;5;4m82b076436c6c\x1B[39m";
+		return "\x1B[38;5;4mdff7e6b9ec40\x1B[39m";
 	}, null);
-	effect(() => `https://github.com/charlestaylor7/grocery-shopping/commit/[38;5;4m82b076436c6c[39m}`, (_v$) => {
+	effect(() => `https://github.com/charlestaylor7/grocery-shopping/commit/[38;5;4mdff7e6b9ec40[39m}`, (_v$) => {
 		setAttribute(_el$8, "href", _v$);
 	});
 	return _el$;
@@ -389,7 +287,7 @@ function RouteComponent() {
 					store_id: loader().store.id
 				};
 				await promisify(writeTransaction(db, "store_items").add(newItem));
-				reload();
+				router.invalidate();
 			}
 		} else if (e.code === "Backspace") {
 			if (!el.value) {
@@ -397,7 +295,7 @@ function RouteComponent() {
 				const id = Number(el.dataset.id);
 				focus.set((f) => f - 1);
 				await promisify(writeTransaction(db, "store_items").delete(id));
-				reload();
+				router.invalidate();
 			}
 		} else if (e.code === "ArrowUp") focus.set((f) => f - 1);
 		else if (e.code === "ArrowDown") focus.set((f) => f + 1);
@@ -411,7 +309,7 @@ function RouteComponent() {
 		};
 		focus.set(untrack(getNeeded).length);
 		await promisify(writeTransaction(db, "store_items").add(item));
-		reload();
+		router.invalidate();
 	}
 	const manager = new DragDropManager();
 	manager.monitor.addEventListener("dragend", (event) => {
@@ -506,8 +404,7 @@ function RouteComponent() {
 	var _el$5 = _el$3.nextSibling.firstChild;
 	var _el$6 = _el$5.firstChild;
 	var _el$9 = _el$5.nextSibling.firstChild.firstChild;
-	var _el$10 = _el$2.nextSibling;
-	var _el$11 = _el$10.nextSibling;
+	var _el$11 = _el$2.nextSibling.nextSibling;
 	var _el$12 = _el$11.nextSibling;
 	var _el$13 = _el$12.nextSibling;
 	insert(_el$3, () => {
@@ -556,7 +453,7 @@ function RouteComponent() {
 			});
 			return _el$14;
 		})()
-	}), _el$10.nextSibling);
+	}), _el$11);
 	_el$11.$$click = addNewItem;
 	insert(_el$, (() => {
 		var _c$ = memo(() => {
