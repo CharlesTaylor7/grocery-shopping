@@ -5,25 +5,30 @@ export const Route = createFileRoute("/")({
 });
 
 function RouteComponent() {
+  const debounce = () => !!localStorage.getItem("debounce")
   return (
     <div class="flex flex-col gap-4 items-start">
       <div>
         Welcome to my web zone!
       </div>
+      <div>Last Released: {import.meta.env.VITE_BUILD_TIME}</div>
 
-      <details class="mt-10 cursor-pointer">
-        <summary>
-          Release info
-        </summary>
-        <div class="italic">
-          <div>Last Released: {import.meta.env.VITE_BUILD_TIME}</div>
-          <a
-            href={`https://github.com/charlestaylor7/grocery-shopping/commit/${import.meta.env.VITE_COMMIT_SHA}}`}
-          >
-            Git Commit: {import.meta.env.VITE_COMMIT_SHA}
-          </a>
-        </div>
-      </details>
+
+      <h2>Settings</h2>
+      <label>
+        <input
+          type="checkbox"
+          name="debounce"
+          class="checkbox mr-2"
+          checked={debounce()}
+          onChange={() =>
+            debounce()
+              ? localStorage.removeItem("debounce")
+              : localStorage.setItem("debounce", "true")
+          }
+        />
+        Debounce?</label>
+
     </div>
   );
 }
