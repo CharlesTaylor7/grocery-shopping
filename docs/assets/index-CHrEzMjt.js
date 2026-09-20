@@ -1,7 +1,7 @@
-import { _ as untrack, f as onCleanup, p as onSettled } from "./@solidjs/signals-0zgpxCjg.js";
-import { C as createSignal, S as createMemo, a as effect, c as ref, f as template, i as delegateEvents, l as render, m as For, n as addEvent, o as insert, r as claimElement, s as memo, u as setAttribute, x as createEffect, y as createComponent } from "./@solidjs/web-CnWUpa_d.js";
+import { _ as untrack, f as onCleanup, p as onSettled } from "./@solidjs/signals-DtCRfAjh.js";
+import { C as createSignal, S as createMemo, a as effect, c as ref, f as template, i as delegateEvents, l as render, m as For, n as addEvent, o as insert, s as memo, u as setAttribute, x as createEffect, y as createComponent } from "./@solidjs/web-CgnPlJ8y.js";
 import { n as createHashHistory } from "./@tanstack/history-Dlc5q7Fh.js";
-import { a as createRootRoute, c as useRouter, i as createFileRoute, n as createRouter, o as useNavigate, r as Outlet, s as Link, t as RouterProvider } from "./@tanstack/solid-router-BDq3gY8C.js";
+import { a as createRootRoute, c as useRouter, i as createFileRoute, n as createRouter, o as useNavigate, r as Outlet, s as Link, t as RouterProvider } from "./@tanstack/solid-router-CpjS1vvj.js";
 import { i as DragDropManager, n as Sortable2, r as isSortable, t as OptimisticSortingPlugin } from "./@dnd-kit/dom-DNsmXVvQ.js";
 import { t as debounce } from "./@tanstack/pacer-Dg14kScN.js";
 
@@ -120,23 +120,20 @@ function RootComponent() {
 
 //#endregion
 //#region src/routes/index.tsx
-var _tmpl$$3 = /* @__PURE__ */ template(`<div class="flex flex-col gap-4 items-start"><div>Welcome to my web zone!</div><details class="mt-10 cursor-pointer"><summary>Release info</summary><div class=italic><div>Last Released: </div><a>Git Commit: `);
+var _tmpl$$3 = /* @__PURE__ */ template(`<div class="flex flex-col gap-4 items-start"><div>Welcome to my web zone!</div><div>Last Released: </div><h2>Settings</h2><label><input type=checkbox name=debounce class="checkbox mr-2">Debounce?`);
 var Route$2 = createFileRoute("/")({ component: RouteComponent$2 });
 function RouteComponent$2() {
+	const debounce = () => !!localStorage.getItem("debounce");
 	var _el$ = _tmpl$$3();
-	var _el$6 = _el$.firstChild.nextSibling.firstChild.nextSibling.firstChild;
-	_el$6.firstChild;
-	var _el$8 = _el$6.nextSibling;
-	_el$8.firstChild;
-	insert(_el$6, () => {
-		return "2026-09-19 at 10:27pm";
+	var _el$3 = _el$.firstChild.nextSibling;
+	_el$3.firstChild;
+	var _el$7 = _el$3.nextSibling.nextSibling.firstChild;
+	insert(_el$3, () => {
+		return "2026-09-19 at 10:35pm";
 	}, null);
-	claimElement(_el$8);
-	insert(_el$8, () => {
-		return "\x1B[38;5;4m30f1f22e1b77\x1B[39m";
-	}, null);
-	effect(() => `https://github.com/charlestaylor7/grocery-shopping/commit/[38;5;4m30f1f22e1b77[39m}`, (_v$) => {
-		setAttribute(_el$8, "href", _v$);
+	_el$7.addEventListener("change", () => debounce() ? localStorage.removeItem("debounce") : localStorage.setItem("debounce", "true"));
+	effect(() => debounce(), (_v$) => {
+		_el$7.checked = _v$;
 	});
 	return _el$;
 }
@@ -166,9 +163,9 @@ function RouteComponent$1() {
 	var _el$2 = _el$.firstChild;
 	var _el$3 = _el$2.nextSibling;
 	var _el$4 = _el$3.nextSibling;
-	_el$2.$$keydown = (e) => e.code === "Enter" && getName() ? createStore() : null;
-	_el$2.$$input = (e) => void setName(e.currentTarget.value);
-	_el$3.$$click = createStore;
+	_el$2._$$keydown = (e) => e.code === "Enter" && getName() ? createStore() : null;
+	_el$2._$$input = (e) => void setName(e.currentTarget.value);
+	_el$3._$$click = createStore;
 	insert(_el$4, createComponent(For, {
 		get each() {
 			return loader().stores;
@@ -412,7 +409,7 @@ function RouteComponent() {
 	insert(_el$3, () => {
 		return loader().store.name;
 	});
-	_el$9.$$click = onDelete;
+	_el$9._$$click = onDelete;
 	insert(_el$, createComponent(For, {
 		get each() {
 			return getNeeded();
@@ -428,7 +425,7 @@ function RouteComponent() {
 			}, _el$14) : registerDndRef = _el$14;
 			_el$15.addEventListener("change", handleCheckbox);
 			_el$16.addEventListener("change", handleTextbox);
-			_el$16.$$keydown = handleKeydown;
+			_el$16._$$keydown = handleKeydown;
 			addEvent(_el$16, "focus", focus.eventHandler);
 			var _ref$2 = focus.callbackRef;
 			typeof _ref$2 === "function" || Array.isArray(_ref$2) ? ref(() => {
@@ -456,7 +453,7 @@ function RouteComponent() {
 			return _el$14;
 		})()
 	}), _el$11);
-	_el$11.$$click = addNewItem;
+	_el$11._$$click = addNewItem;
 	insert(_el$, (() => {
 		var _c$ = memo(() => {
 			return !!getGot().length;

@@ -1,5 +1,5 @@
-import { _ as untrack, b as flush, f as onCleanup, g as runWithOwner, p as onSettled, r as omit, t as merge, v as createRoot } from "../@solidjs/signals-0zgpxCjg.js";
-import { C as createSignal, S as createMemo, T as useContext, _ as Switch, a as effect, b as createContext, d as spread, f as template, g as Show, h as Match$1, i as delegateEvents, o as insert, p as Errored, r as claimElement, s as memo, t as Dynamic, u as setAttribute, v as children, w as sharedConfig, x as createEffect, y as createComponent } from "../@solidjs/web-CnWUpa_d.js";
+import { _ as untrack, b as flush, f as onCleanup, g as runWithOwner, p as onSettled, r as omit, t as merge, v as createRoot } from "../@solidjs/signals-DtCRfAjh.js";
+import { C as createSignal, S as createMemo, T as useContext, _ as Switch, a as effect, b as createContext, d as spread, f as template, g as Show, h as Match$1, i as delegateEvents, o as insert, p as Errored, r as claimElement, s as memo, t as Dynamic, u as setAttribute, v as children, w as sharedConfig, x as createEffect, y as createComponent } from "../@solidjs/web-CgnPlJ8y.js";
 import { _ as hasKeys, a as RouterCore, c as createNonReactiveReadonlyStore, d as exactPathTest, f as removeTrailingSlash, g as functionalUpdate, h as deepEqual, i as preloadWarning, l as rootRouteId, m as invariant, n as BaseRootRoute, o as getLocationChangeInfo, p as trimPathRight, r as BaseRoute, s as createNonReactiveMutableStore, t as getScrollRestorationScriptForRouter, u as isNotFound, v as isDangerousProtocol, y as replaceEqualDeep } from "./router-core-XO3LGjqP.js";
 
 //#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.7_@solidjs+web@2.0.0-rc.8_solid-js@2.0.0-rc.8__solid-js@2.0.0-rc.8/node_modules/@tanstack/solid-router/dist/source/CatchBoundary.jsx
@@ -60,7 +60,7 @@ function ErrorComponent({ error }) {
 	var _el$2 = _el$.firstChild;
 	var _el$4 = _el$2.firstChild.nextSibling;
 	_el$2.nextSibling;
-	_el$4.$$click = () => setShow((d) => !d);
+	_el$4._$$click = () => setShow((d) => !d);
 	insert(_el$4, () => {
 		return show() ? "Hide Error" : "Show Error";
 	});
