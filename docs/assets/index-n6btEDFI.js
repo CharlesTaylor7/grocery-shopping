@@ -129,13 +129,13 @@ function RouteComponent$2() {
 	var _el$8 = _el$6.nextSibling;
 	_el$8.firstChild;
 	insert(_el$6, () => {
-		return "2026-09-12 at  2:26pm";
+		return "2026-09-19 at 10:27pm";
 	}, null);
 	claimElement(_el$8);
 	insert(_el$8, () => {
-		return "\x1B[38;5;4mdff7e6b9ec40\x1B[39m";
+		return "\x1B[38;5;4m30f1f22e1b77\x1B[39m";
 	}, null);
-	effect(() => `https://github.com/charlestaylor7/grocery-shopping/commit/[38;5;4mdff7e6b9ec40[39m}`, (_v$) => {
+	effect(() => `https://github.com/charlestaylor7/grocery-shopping/commit/[38;5;4m30f1f22e1b77[39m}`, (_v$) => {
 		setAttribute(_el$8, "href", _v$);
 	});
 	return _el$;
@@ -234,7 +234,8 @@ var Route = createFileRoute("/store/$storeId")({
 		const storeId = Number(params.storeId);
 		return {
 			store: await promisify(readTransaction(context.db, "stores").get(storeId)),
-			items: await promisify(readTransaction(context.db, "store_items").index("store_id").getAll(Number(params.storeId)))
+			items: await promisify(readTransaction(context.db, "store_items").index("store_id").getAll(Number(params.storeId))),
+			debounce: !!localStorage.getItem("debounce")
 		};
 	}
 });
@@ -260,7 +261,8 @@ function RouteComponent() {
 		const item = untrack(getItemMap)[id];
 		item.last_got_at = item.last_got_at ? null : /* @__PURE__ */ new Date();
 		await promisify(writeTransaction(db, "store_items").put(item));
-		reload();
+		if (loader().debounce) reload();
+		else router.invalidate();
 	}
 	async function handleTextbox(e) {
 		const el = e.currentTarget;
