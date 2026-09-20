@@ -22,9 +22,11 @@ export const Route = createFileRoute("/store/$storeId")({
         .getAll(Number(params.storeId))
     );
 
+    const debounce = !!localStorage.getItem("debounce");
     return ({
       store,
-      items
+      items,
+      debounce
     })
   }
 });
@@ -67,9 +69,12 @@ function RouteComponent() {
     const item = untrack(getItemMap)[id];
     item.last_got_at = item.last_got_at ? null : new Date();
     await promisify(writeTransaction(db, "store_items").put(item));
-    reload();
+    if (loader().debounce) {
+      reload();
+    } else {
+      router.invalidate();
+    }
   }
-
 
   async function handleTextbox(e: Event) {
     const el = e.currentTarget as HTMLInputElement
