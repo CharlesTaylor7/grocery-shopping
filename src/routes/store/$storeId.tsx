@@ -40,7 +40,25 @@ function RouteComponent() {
   const router = useRouter();
   const focus = useFocus();
 
-  const reload = debounce(() => document.startViewTransition(() => router.invalidate()), { wait: 1000 });
+  const reloadDebounced = debounce(() => document.startViewTransition(() => router.invalidate()), { wait: 1000 });
+
+  function reload(mode: "immediate" | "debounced" | "userPref") {
+    if (mode === 'immediate') {
+      router.invalidate();
+    }
+
+    if (mode === 'debounced') {
+      reloadDebounced();
+    }
+
+    else if (mode == "userPref") {
+      if (loader().debounce) {
+        reloadDebounced();
+      } else {
+        router.invalidate();
+      }
+    }
+  }
 
   const getItemMap = createMemo(() =>
     Object.fromEntries(loader().items.map(item => [item.id, item]))
@@ -69,11 +87,7 @@ function RouteComponent() {
     const item = untrack(getItemMap)[id];
     item.last_got_at = item.last_got_at ? null : new Date();
     await promisify(writeTransaction(db, "store_items").put(item));
-    if (loader().debounce) {
-      reload();
-    } else {
-      router.invalidate();
-    }
+    reload("userPref")
   }
 
   async function handleTextbox(e: Event) {
@@ -82,7 +96,7 @@ function RouteComponent() {
     const item = untrack(getItemMap)[id];
     item.description = el.value;
     await promisify(writeTransaction(db, "store_items").put(item));
-    reload();
+    reload("debounced");
   }
 
   async function handleKeydown(e: KeyboardEvent) {
@@ -107,7 +121,7 @@ function RouteComponent() {
         const newItem = { description: '', order, store_id: loader().store.id }
 
         await promisify(writeTransaction(db, "store_items").add(newItem));
-        router.invalidate();
+        reload("immediate")
       }
     }
     else if (e.code === 'Backspace') {
@@ -117,7 +131,7 @@ function RouteComponent() {
         const id = Number(el.dataset.id)
         focus.set(f => f - 1);
         await promisify(writeTransaction(db, "store_items").delete(id));
-        router.invalidate();
+        reload("immediate")
       }
     }
     else if (e.code === 'ArrowUp') {
@@ -142,7 +156,8 @@ function RouteComponent() {
     focus.set(untrack(getNeeded).length);
 
     await promisify(writeTransaction(db, "store_items").add(item));
-    router.invalidate();
+
+    reload("immediate");
   }
 
   const manager = new DragDropManager();
@@ -208,7 +223,7 @@ function RouteComponent() {
       .catch(e => {
         console.error(e);
       }).finally(() => {
-        reload();
+        reload("debounced");
       });
   })
   onCleanup(() => manager.destroy());
@@ -217,7 +232,7 @@ function RouteComponent() {
     onSettled(() => {
       const index = Number(element.dataset.index);
       const item = untrack(getNeeded)[index]
-      const sortable = new Sortable({
+      new Sortable({
         id: item.id,
         index,
         element,
