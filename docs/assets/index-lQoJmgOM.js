@@ -1,7 +1,7 @@
-import { _ as untrack, f as onCleanup, p as onSettled } from "./@solidjs/signals-DtCRfAjh.js";
-import { C as createSignal, S as createMemo, a as effect, c as ref, f as template, i as delegateEvents, l as render, m as For, n as addEvent, o as insert, s as memo, u as setAttribute, x as createEffect, y as createComponent } from "./@solidjs/web-CgnPlJ8y.js";
+import { C as untrack, v as onCleanup, y as onSettled } from "./@solidjs/signals-DUem2IUF.js";
+import { C as createComponent, E as createMemo, O as createSignal, T as createEffect, c as delegateEvents, d as memo, f as ref, g as template, l as effect, m as setAttribute, o as addEvent, p as render, u as insert, v as For } from "./@solidjs/web-CBYcyDvg.js";
 import { n as createHashHistory } from "./@tanstack/history-Dlc5q7Fh.js";
-import { a as createRootRoute, c as useRouter, i as createFileRoute, n as createRouter, o as useNavigate, r as Outlet, s as Link, t as RouterProvider } from "./@tanstack/solid-router-CpjS1vvj.js";
+import { a as createRootRoute, c as useRouter, i as createFileRoute, n as createRouter, o as useNavigate, r as Outlet, s as Link, t as RouterProvider } from "./@tanstack/solid-router-5GBhffCp.js";
 import { i as DragDropManager, n as Sortable2, r as isSortable, t as OptimisticSortingPlugin } from "./@dnd-kit/dom-DNsmXVvQ.js";
 import { t as debounce } from "./@tanstack/pacer-Dg14kScN.js";
 
@@ -129,7 +129,7 @@ function RouteComponent$2() {
 	_el$3.firstChild;
 	var _el$7 = _el$3.nextSibling.nextSibling.firstChild;
 	insert(_el$3, () => {
-		return "2026-09-19 at 10:35pm";
+		return "2026-09-24 at  7:49pm";
 	}, null);
 	_el$7.addEventListener("change", () => debounce() ? localStorage.removeItem("debounce") : localStorage.setItem("debounce", "true"));
 	effect(() => debounce(), (_v$) => {
@@ -243,7 +243,15 @@ function RouteComponent() {
 	const navigate = useNavigate();
 	const router = useRouter();
 	const focus = useFocus();
-	const reload = debounce(() => document.startViewTransition(() => router.invalidate()), { wait: 1e3 });
+	const reloadDebounced = debounce(() => document.startViewTransition(() => router.invalidate()), { wait: 1e3 });
+	function reload(mode) {
+		if (mode === "immediate") router.invalidate();
+		if (mode === "debounced") reloadDebounced();
+		else if (mode == "userPref") {
+			if (loader().debounce) reloadDebounced();
+			else router.invalidate();
+		}
+	}
 	const getItemMap = createMemo(() => Object.fromEntries(loader().items.map((item) => [item.id, item])));
 	const getNeeded = createMemo(() => loader().items.filter((item) => !item.last_got_at).toSorted((a, b) => a.order - b.order));
 	const getGot = createMemo(() => loader().items.filter((item) => item.last_got_at).toSorted((a, b) => a.description.toLowerCase().localeCompare(b.description.toLowerCase())));
@@ -258,8 +266,7 @@ function RouteComponent() {
 		const item = untrack(getItemMap)[id];
 		item.last_got_at = item.last_got_at ? null : /* @__PURE__ */ new Date();
 		await promisify(writeTransaction(db, "store_items").put(item));
-		if (loader().debounce) reload();
-		else router.invalidate();
+		reload("userPref");
 	}
 	async function handleTextbox(e) {
 		const el = e.currentTarget;
@@ -267,7 +274,7 @@ function RouteComponent() {
 		const item = untrack(getItemMap)[id];
 		item.description = el.value;
 		await promisify(writeTransaction(db, "store_items").put(item));
-		reload();
+		reload("debounced");
 	}
 	async function handleKeydown(e) {
 		const el = e.currentTarget;
@@ -286,7 +293,7 @@ function RouteComponent() {
 					store_id: loader().store.id
 				};
 				await promisify(writeTransaction(db, "store_items").add(newItem));
-				router.invalidate();
+				reload("immediate");
 			}
 		} else if (e.code === "Backspace") {
 			if (!el.value) {
@@ -294,7 +301,7 @@ function RouteComponent() {
 				const id = Number(el.dataset.id);
 				focus.set((f) => f - 1);
 				await promisify(writeTransaction(db, "store_items").delete(id));
-				router.invalidate();
+				reload("immediate");
 			}
 		} else if (e.code === "ArrowUp") focus.set((f) => f - 1);
 		else if (e.code === "ArrowDown") focus.set((f) => f + 1);
@@ -308,7 +315,7 @@ function RouteComponent() {
 		};
 		focus.set(untrack(getNeeded).length);
 		await promisify(writeTransaction(db, "store_items").add(item));
-		router.invalidate();
+		reload("immediate");
 	}
 	const manager = new DragDropManager();
 	manager.monitor.addEventListener("dragend", (event) => {
@@ -380,7 +387,7 @@ function RouteComponent() {
 		batchDndEdit(db, edits).catch((e) => {
 			console.error(e);
 		}).finally(() => {
-			reload();
+			reload("debounced");
 		});
 	});
 	onCleanup(() => manager.destroy());

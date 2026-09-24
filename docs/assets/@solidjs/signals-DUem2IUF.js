@@ -2900,12 +2900,29 @@ function leafKeys(e, n) {
 	if (n === 2 || e[$PROXY] === e) return Reflect.ownKeys(e);
 	return Object.keys(e);
 }
+function sourceKeys(e, n) {
+	if (n === 1) {
+		if (e.kind === 4) return mergeKeysOf(e.source, false, e);
+		const n = leafKeys(viewSource(e), e.kind);
+		const t = [];
+		for (let r = 0; r < n.length; r++) if (!isHidden(e, n[r])) t.push(n[r]);
+		return t;
+	}
+	return leafKeys(leafOf(e, n), n);
+}
 function sourceHas(e, n, t) {
 	if (n === 1) {
 		if (isHidden(e, t)) return false;
 		return e.kind === 4 ? mergeHas(e.source, t) : t in viewSource(e);
 	}
 	return t in leafOf(e, n);
+}
+function sourceGet(e, n, t) {
+	if (n === 1) {
+		if (isHidden(e, t)) return void 0;
+		return e.kind === 4 ? mergeGet(e.source, t) : viewSource(e)[t];
+	}
+	return leafOf(e, n)[t];
 }
 function entryHasStaticKeys(e, n) {
 	if (n === 0) return true;
@@ -2917,6 +2934,14 @@ function mergeHasStaticKeys(e) {
 	const n = e.sources, t = e.kinds;
 	for (let e = 0; e < n.length; e++) if (!entryHasStaticKeys(n[e], t[e])) return false;
 	return true;
+}
+function hasStaticKeys(e) {
+	if (!($PROXY in e)) return true;
+	if (e[$TARGET] !== void 0) return false;
+	const n = e[$VIEW];
+	if (n !== void 0) return mergeHasStaticKeys(n);
+	const t = e[$OMIT];
+	return t !== void 0 && entryHasStaticKeys(t, 1);
 }
 function accessorDescriptor(e, n = true) {
 	return {
@@ -2968,6 +2993,18 @@ var MergeView = class {
 		this.kinds = n;
 	}
 };
+function viewOf(e) {
+	if (e == null || !($PROXY in e) || e[$TARGET] !== void 0) return void 0;
+	const n = e[$VIEW];
+	return n !== void 0 ? n : e[$OMIT];
+}
+function resolvedTable(e) {
+	if (e == null || !($PROXY in e) || e[$TARGET] !== void 0) return void 0;
+	const n = e[$OMIT];
+	if (n !== void 0) return omitTable(n);
+	const t = e[$VIEW];
+	return t === void 0 ? void 0 : mergeTable(t);
+}
 function mergeTable(e) {
 	let n = e.table;
 	if (typeof n !== "object") {
@@ -3277,9 +3314,6 @@ var omitTraps = {
 		return t;
 	}
 };
-function mergeSources(e) {
-	return e != null && $PROXY in e && e[$TARGET] === void 0 ? e[$SOURCES] : void 0;
-}
 function merge(...e) {
 	if (e.length === 1 && typeof e[0] !== "function") return e[0];
 	const n = [];
@@ -3394,4 +3428,4 @@ function omit(e, ...n) {
 }
 
 //#endregion
-export { untrack as _, flatten as a, flush as b, createEffect as c, createSignal as d, onCleanup as f, runWithOwner as g, setContext as h, createErrorBoundary as i, createMemo as l, getContext as m, mergeSources as n, mapArray as o, onSettled as p, omit as r, $PROXY as s, merge as t, createRenderEffect as u, createRoot as v, getOwner as y };
+export { untrack as C, flush as D, ROOT_ERROR_HOOK as E, runWithOwner as S, getOwner as T, createSignal as _, resolvedTable as a, getContext as b, sourceKeys as c, flatten as d, mapArray as f, createRenderEffect as g, createMemo as h, omit as i, viewOf as l, createEffect as m, hasStaticKeys as n, sourceGet as o, $PROXY as p, merge as r, sourceHas as s, OmitView as t, createErrorBoundary as u, onCleanup as v, createRoot as w, setContext as x, onSettled as y };

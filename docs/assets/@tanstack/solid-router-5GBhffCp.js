@@ -1,8 +1,8 @@
-import { _ as untrack, b as flush, f as onCleanup, g as runWithOwner, p as onSettled, r as omit, t as merge, v as createRoot } from "../@solidjs/signals-DtCRfAjh.js";
-import { C as createSignal, S as createMemo, T as useContext, _ as Switch, a as effect, b as createContext, d as spread, f as template, g as Show, h as Match$1, i as delegateEvents, o as insert, p as Errored, r as claimElement, s as memo, t as Dynamic, u as setAttribute, v as children, w as sharedConfig, x as createEffect, y as createComponent } from "../@solidjs/web-CgnPlJ8y.js";
+import { C as untrack, D as flush, S as runWithOwner, i as omit, r as merge, v as onCleanup, y as onSettled } from "../@solidjs/signals-DUem2IUF.js";
+import { A as useContext, C as createComponent, D as createRoot, E as createMemo, O as createSignal, S as children, T as createEffect, _ as Errored, a as REVALIDATE_HEADER, b as Show, c as delegateEvents, d as memo, g as template, h as spread, i as Dynamic, k as sharedConfig, l as effect, m as setAttribute, n as decodeRedirectHeaderValue, r as subscribeFlightData, s as claimElement, t as REDIRECT_HEADER, u as insert, w as createContext, x as Switch, y as Match$1 } from "../@solidjs/web-CBYcyDvg.js";
 import { _ as hasKeys, a as RouterCore, c as createNonReactiveReadonlyStore, d as exactPathTest, f as removeTrailingSlash, g as functionalUpdate, h as deepEqual, i as preloadWarning, l as rootRouteId, m as invariant, n as BaseRootRoute, o as getLocationChangeInfo, p as trimPathRight, r as BaseRoute, s as createNonReactiveMutableStore, t as getScrollRestorationScriptForRouter, u as isNotFound, v as isDangerousProtocol, y as replaceEqualDeep } from "./router-core-XO3LGjqP.js";
 
-//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.7_@solidjs+web@2.0.0-rc.8_solid-js@2.0.0-rc.8__solid-js@2.0.0-rc.8/node_modules/@tanstack/solid-router/dist/source/CatchBoundary.jsx
+//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.8_@solidjs+web@2.0.0-rc.9_solid-js@2.0.0-rc.9__solid-js@2.0.0-rc.9/node_modules/@tanstack/solid-router/dist/source/CatchBoundary.jsx
 var _tmpl$$3 = /* @__PURE__ */ template(`<div style=padding:.5rem;max-width:100%><div style=display:flex;align-items:center;gap:.5rem><strong style=font-size:1rem>Something went wrong!</strong><button style="appearance:none;font-size:.6em;border:1px solid currentColor;padding:.1rem .2rem;font-weight:bold;border-radius:.25rem"></button></div><div style=height:.25rem>`);
 var _tmpl$2$1 = /* @__PURE__ */ template(`<div><pre style="font-size:.7em;border:1px solid red;border-radius:.25rem;padding:.3rem;color:red;overflow:auto">`);
 var _tmpl$3 = /* @__PURE__ */ template(`<code>`);
@@ -95,7 +95,7 @@ function ErrorComponent({ error }) {
 delegateEvents(["click"]);
 
 //#endregion
-//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.7_@solidjs+web@2.0.0-rc.8_solid-js@2.0.0-rc.8__solid-js@2.0.0-rc.8/node_modules/@tanstack/solid-router/dist/source/ClientOnly.jsx
+//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.8_@solidjs+web@2.0.0-rc.9_solid-js@2.0.0-rc.9__solid-js@2.0.0-rc.9/node_modules/@tanstack/solid-router/dist/source/ClientOnly.jsx
 function ClientOnly(props) {
 	const hydrated = useHydrated();
 	return createComponent(Show, {
@@ -121,17 +121,17 @@ function useHydrated() {
 }
 
 //#endregion
-//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.7_@solidjs+web@2.0.0-rc.8_solid-js@2.0.0-rc.8__solid-js@2.0.0-rc.8/node_modules/@tanstack/solid-router/dist/source/routerContext.jsx
+//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.8_@solidjs+web@2.0.0-rc.9_solid-js@2.0.0-rc.9__solid-js@2.0.0-rc.9/node_modules/@tanstack/solid-router/dist/source/routerContext.jsx
 var routerContext = createContext(null);
 
 //#endregion
-//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.7_@solidjs+web@2.0.0-rc.8_solid-js@2.0.0-rc.8__solid-js@2.0.0-rc.8/node_modules/@tanstack/solid-router/dist/source/useRouter.jsx
+//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.8_@solidjs+web@2.0.0-rc.9_solid-js@2.0.0-rc.9__solid-js@2.0.0-rc.9/node_modules/@tanstack/solid-router/dist/source/useRouter.jsx
 function useRouter(opts) {
 	return useContext(routerContext);
 }
 
 //#endregion
-//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.7_@solidjs+web@2.0.0-rc.8_solid-js@2.0.0-rc.8__solid-js@2.0.0-rc.8/node_modules/@tanstack/solid-router/dist/source/utils.js
+//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.8_@solidjs+web@2.0.0-rc.9_solid-js@2.0.0-rc.9__solid-js@2.0.0-rc.9/node_modules/@tanstack/solid-router/dist/source/utils.js
 function useIntersectionObserver(ref, callback, disabled) {
 	const isIntersectionObserverAvailable = typeof IntersectionObserver === "function";
 	let observerRef = null;
@@ -150,7 +150,7 @@ function useIntersectionObserver(ref, callback, disabled) {
 }
 
 //#endregion
-//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.7_@solidjs+web@2.0.0-rc.8_solid-js@2.0.0-rc.8__solid-js@2.0.0-rc.8/node_modules/@tanstack/solid-router/dist/source/link.jsx
+//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.8_@solidjs+web@2.0.0-rc.9_solid-js@2.0.0-rc.9__solid-js@2.0.0-rc.9/node_modules/@tanstack/solid-router/dist/source/link.jsx
 var _tmpl$$2 = /* @__PURE__ */ template(`<svg><a>`);
 var _tmpl$2 = /* @__PURE__ */ template(`<a>`);
 function mergeRefs(...refs) {
@@ -375,18 +375,21 @@ function useLinkProps(options) {
 	};
 	linkProps.ref = composedRef;
 	linkProps.onClick = onClick;
-	linkProps.onBlur = onBlur;
-	linkProps.onFocus = onFocus;
-	linkProps.onMouseEnter = onMouseEnter;
-	linkProps.onMouseOver = onMouseOver;
-	linkProps.onMouseLeave = onMouseLeave;
-	linkProps.onMouseOut = onMouseOut;
-	linkProps.onTouchStart = onTouchStart;
+	const onIntent = (composed, user) => () => preload() === "intent" ? composed : user();
+	defineGetters({
+		onBlur: onIntent(onBlur, () => local.onBlur),
+		onFocus: onIntent(onFocus, () => local.onFocus),
+		onMouseEnter: onIntent(onMouseEnter, () => local.onMouseEnter),
+		onMouseOver: onIntent(onMouseOver, () => local.onMouseOver),
+		onMouseLeave: onIntent(onMouseLeave, () => local.onMouseLeave),
+		onMouseOut: onIntent(onMouseOut, () => local.onMouseOut),
+		onTouchStart: onIntent(onTouchStart, () => local.onTouchStart)
+	});
 	defineGetters({
 		href: () => hrefOption()?.href,
 		disabled: () => !!local.disabled,
 		target: () => local.target,
-		role: () => local.disabled ? "link" : void 0,
+		role: () => local.disabled ? "link" : propsSafeToSpread.role,
 		"aria-disabled": () => local.disabled ? "true" : void 0,
 		"data-status": () => isActive() ? "active" : void 0,
 		"aria-current": () => isActive() ? "page" : void 0,
@@ -454,12 +457,12 @@ function isSafeInternal(to) {
 }
 
 //#endregion
-//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.7_@solidjs+web@2.0.0-rc.8_solid-js@2.0.0-rc.8__solid-js@2.0.0-rc.8/node_modules/@tanstack/solid-router/dist/source/matchContext.jsx
+//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.8_@solidjs+web@2.0.0-rc.9_solid-js@2.0.0-rc.9__solid-js@2.0.0-rc.9/node_modules/@tanstack/solid-router/dist/source/matchContext.jsx
 var defaultNearestMatchContext = [() => void 0, () => void 0];
 var nearestMatchContext = createContext(defaultNearestMatchContext);
 
 //#endregion
-//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.7_@solidjs+web@2.0.0-rc.8_solid-js@2.0.0-rc.8__solid-js@2.0.0-rc.8/node_modules/@tanstack/solid-router/dist/source/useMatch.jsx
+//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.8_@solidjs+web@2.0.0-rc.9_solid-js@2.0.0-rc.9__solid-js@2.0.0-rc.9/node_modules/@tanstack/solid-router/dist/source/useMatch.jsx
 function useMatch(opts) {
 	const router = useRouter();
 	const contextMatch = useContext(nearestMatchContext);
@@ -482,7 +485,7 @@ function useMatch(opts) {
 }
 
 //#endregion
-//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.7_@solidjs+web@2.0.0-rc.8_solid-js@2.0.0-rc.8__solid-js@2.0.0-rc.8/node_modules/@tanstack/solid-router/dist/source/useLoaderData.jsx
+//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.8_@solidjs+web@2.0.0-rc.9_solid-js@2.0.0-rc.9__solid-js@2.0.0-rc.9/node_modules/@tanstack/solid-router/dist/source/useLoaderData.jsx
 function useLoaderData(opts) {
 	return useMatch({
 		from: opts.from,
@@ -494,7 +497,7 @@ function useLoaderData(opts) {
 }
 
 //#endregion
-//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.7_@solidjs+web@2.0.0-rc.8_solid-js@2.0.0-rc.8__solid-js@2.0.0-rc.8/node_modules/@tanstack/solid-router/dist/source/useLoaderDeps.jsx
+//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.8_@solidjs+web@2.0.0-rc.9_solid-js@2.0.0-rc.9__solid-js@2.0.0-rc.9/node_modules/@tanstack/solid-router/dist/source/useLoaderDeps.jsx
 function useLoaderDeps(opts) {
 	return useMatch({
 		...opts,
@@ -505,7 +508,7 @@ function useLoaderDeps(opts) {
 }
 
 //#endregion
-//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.7_@solidjs+web@2.0.0-rc.8_solid-js@2.0.0-rc.8__solid-js@2.0.0-rc.8/node_modules/@tanstack/solid-router/dist/source/useParams.jsx
+//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.8_@solidjs+web@2.0.0-rc.9_solid-js@2.0.0-rc.9__solid-js@2.0.0-rc.9/node_modules/@tanstack/solid-router/dist/source/useParams.jsx
 function useParams(opts) {
 	return useMatch({
 		from: opts.from,
@@ -519,7 +522,7 @@ function useParams(opts) {
 }
 
 //#endregion
-//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.7_@solidjs+web@2.0.0-rc.8_solid-js@2.0.0-rc.8__solid-js@2.0.0-rc.8/node_modules/@tanstack/solid-router/dist/source/useSearch.jsx
+//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.8_@solidjs+web@2.0.0-rc.9_solid-js@2.0.0-rc.9__solid-js@2.0.0-rc.9/node_modules/@tanstack/solid-router/dist/source/useSearch.jsx
 function useSearch(opts) {
 	return useMatch({
 		from: opts.from,
@@ -533,7 +536,7 @@ function useSearch(opts) {
 }
 
 //#endregion
-//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.7_@solidjs+web@2.0.0-rc.8_solid-js@2.0.0-rc.8__solid-js@2.0.0-rc.8/node_modules/@tanstack/solid-router/dist/source/useNavigate.jsx
+//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.8_@solidjs+web@2.0.0-rc.9_solid-js@2.0.0-rc.9__solid-js@2.0.0-rc.9/node_modules/@tanstack/solid-router/dist/source/useNavigate.jsx
 function useNavigate(_defaultOpts) {
 	const router = useRouter();
 	return ((options) => {
@@ -545,7 +548,7 @@ function useNavigate(_defaultOpts) {
 }
 
 //#endregion
-//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.7_@solidjs+web@2.0.0-rc.8_solid-js@2.0.0-rc.8__solid-js@2.0.0-rc.8/node_modules/@tanstack/solid-router/dist/source/useRouteContext.js
+//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.8_@solidjs+web@2.0.0-rc.9_solid-js@2.0.0-rc.9__solid-js@2.0.0-rc.9/node_modules/@tanstack/solid-router/dist/source/useRouteContext.js
 function useRouteContext(opts) {
 	return useMatch({
 		...opts,
@@ -554,7 +557,7 @@ function useRouteContext(opts) {
 }
 
 //#endregion
-//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.7_@solidjs+web@2.0.0-rc.8_solid-js@2.0.0-rc.8__solid-js@2.0.0-rc.8/node_modules/@tanstack/solid-router/dist/source/route.jsx
+//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.8_@solidjs+web@2.0.0-rc.9_solid-js@2.0.0-rc.9__solid-js@2.0.0-rc.9/node_modules/@tanstack/solid-router/dist/source/route.jsx
 var Route = class extends BaseRoute {
 	constructor(options) {
 		super(options);
@@ -663,7 +666,7 @@ function createRootRoute(options) {
 }
 
 //#endregion
-//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.7_@solidjs+web@2.0.0-rc.8_solid-js@2.0.0-rc.8__solid-js@2.0.0-rc.8/node_modules/@tanstack/solid-router/dist/source/fileRoute.js
+//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.8_@solidjs+web@2.0.0-rc.9_solid-js@2.0.0-rc.9__solid-js@2.0.0-rc.9/node_modules/@tanstack/solid-router/dist/source/fileRoute.js
 function createFileRoute(path) {
 	return (options) => {
 		const route = createRoute(options);
@@ -673,7 +676,23 @@ function createFileRoute(path) {
 }
 
 //#endregion
-//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.7_@solidjs+web@2.0.0-rc.8_solid-js@2.0.0-rc.8__solid-js@2.0.0-rc.8/node_modules/@tanstack/solid-router/dist/source/Transitioner.jsx
+//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.8_@solidjs+web@2.0.0-rc.9_solid-js@2.0.0-rc.9__solid-js@2.0.0-rc.9/node_modules/@tanstack/solid-router/dist/source/Transitioner.jsx
+function describeNavigation(router, expected, at) {
+	if (expected.some((match) => match.status === "pending")) return;
+	const to = router.latestLocation;
+	const from = router.stores.resolvedLocation.get();
+	if (!from || from.href === to.href) return;
+	const leaf = expected[expected.length - 1];
+	const ref = {
+		kind: "navigation",
+		name: leaf?.fullPath || to.pathname,
+		to: to.pathname,
+		from: from.pathname
+	};
+	if (leaf && Object.keys(leaf.params).length) ref.params = leaf.params;
+	if (at !== void 0) ref.at = at;
+	return ref;
+}
 function getResolvedLocation(router) {
 	const resolvedLocation = router.stores.resolvedLocation.get();
 	if (resolvedLocation?.href === router.latestLocation.href && resolvedLocation.state.__TSR_key === router.latestLocation.state.__TSR_key) return resolvedLocation;
@@ -683,6 +702,7 @@ function Transitioner() {
 	const acks = [];
 	let committed;
 	const isCommitted = (expected) => !!committed && committed.length === expected.length && expected.every((match, index) => committed[index] === match);
+	let requestedAt;
 	router.startTransition = (fn, expectedMatches) => {
 		if (false ?? router.isServer) {
 			fn();
@@ -691,7 +711,16 @@ function Transitioner() {
 		return new Promise((resolve) => {
 			const ack = [expectedMatches, resolve];
 			acks.push(ack);
-			runWithOwner(null, fn);
+			let publish = fn;
+			if (void 0 !== void 0) {
+				const ref = describeNavigation(router, expectedMatches, requestedAt);
+				if (ref !== void 0) {
+					requestedAt = void 0;
+					const observe = void 0;
+					publish = () => observe.attribution.withOrigin(ref, fn);
+				}
+			}
+			runWithOwner(null, publish);
 			try {
 				flush();
 			} catch {}
@@ -707,6 +736,7 @@ function Transitioner() {
 	});
 	onSettled(() => {
 		const unsub = router.history.subscribe(() => {
+			requestedAt ?? (requestedAt = performance.now());
 			queueMicrotask(() => router.load().catch(console.error));
 		});
 		router.updateLatestLocation();
@@ -744,7 +774,7 @@ function Rendered() {
 }
 
 //#endregion
-//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.7_@solidjs+web@2.0.0-rc.8_solid-js@2.0.0-rc.8__solid-js@2.0.0-rc.8/node_modules/@tanstack/solid-router/dist/source/SafeFragment.jsx
+//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.8_@solidjs+web@2.0.0-rc.9_solid-js@2.0.0-rc.9__solid-js@2.0.0-rc.9/node_modules/@tanstack/solid-router/dist/source/SafeFragment.jsx
 function SafeFragment(props) {
 	return memo(() => {
 		return props.children;
@@ -752,7 +782,7 @@ function SafeFragment(props) {
 }
 
 //#endregion
-//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.7_@solidjs+web@2.0.0-rc.8_solid-js@2.0.0-rc.8__solid-js@2.0.0-rc.8/node_modules/@tanstack/solid-router/dist/source/not-found.jsx
+//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.8_@solidjs+web@2.0.0-rc.9_solid-js@2.0.0-rc.9__solid-js@2.0.0-rc.9/node_modules/@tanstack/solid-router/dist/source/not-found.jsx
 var _tmpl$$1 = /* @__PURE__ */ template(`<p>Not Found`);
 function getNotFound(error) {
 	if (isNotFound(error)) return error;
@@ -784,7 +814,7 @@ function DefaultGlobalNotFound() {
 }
 
 //#endregion
-//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.7_@solidjs+web@2.0.0-rc.8_solid-js@2.0.0-rc.8__solid-js@2.0.0-rc.8/node_modules/@tanstack/solid-router/dist/source/renderRouteNotFound.jsx
+//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.8_@solidjs+web@2.0.0-rc.9_solid-js@2.0.0-rc.9__solid-js@2.0.0-rc.9/node_modules/@tanstack/solid-router/dist/source/renderRouteNotFound.jsx
 function renderRouteNotFound(router, route, data) {
 	if (!route.options.notFoundComponent) {
 		if (router.options.defaultNotFoundComponent) return createComponent(router.options.defaultNotFoundComponent, data);
@@ -794,7 +824,7 @@ function renderRouteNotFound(router, route, data) {
 }
 
 //#endregion
-//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.7_@solidjs+web@2.0.0-rc.8_solid-js@2.0.0-rc.8__solid-js@2.0.0-rc.8/node_modules/@tanstack/solid-router/dist/source/ScriptOnce.jsx
+//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.8_@solidjs+web@2.0.0-rc.9_solid-js@2.0.0-rc.9__solid-js@2.0.0-rc.9/node_modules/@tanstack/solid-router/dist/source/ScriptOnce.jsx
 var _tmpl$ = /* @__PURE__ */ template(`<script class=$tsr>`);
 function ScriptOnce({ children }) {
 	const router = useRouter();
@@ -808,7 +838,7 @@ function ScriptOnce({ children }) {
 }
 
 //#endregion
-//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.7_@solidjs+web@2.0.0-rc.8_solid-js@2.0.0-rc.8__solid-js@2.0.0-rc.8/node_modules/@tanstack/solid-router/dist/source/scroll-restoration.jsx
+//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.8_@solidjs+web@2.0.0-rc.9_solid-js@2.0.0-rc.9__solid-js@2.0.0-rc.9/node_modules/@tanstack/solid-router/dist/source/scroll-restoration.jsx
 function ScrollRestoration() {
 	const router = useRouter();
 	const script = getScrollRestorationScriptForRouter(router);
@@ -817,7 +847,7 @@ function ScrollRestoration() {
 }
 
 //#endregion
-//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.7_@solidjs+web@2.0.0-rc.8_solid-js@2.0.0-rc.8__solid-js@2.0.0-rc.8/node_modules/@tanstack/solid-router/dist/source/Match.jsx
+//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.8_@solidjs+web@2.0.0-rc.9_solid-js@2.0.0-rc.9__solid-js@2.0.0-rc.9/node_modules/@tanstack/solid-router/dist/source/Match.jsx
 var NearestMatchContext$1 = nearestMatchContext;
 var renderScrollRestoration = false === false ? void 0 : (router, route) => (false ?? router.isServer) && route.parentRoute?.id === "__root__" && router.options.scrollRestoration ? createComponent(ScrollRestoration, {}) : null;
 var Match = (props) => {
@@ -1080,7 +1110,7 @@ var Outlet = () => {
 };
 
 //#endregion
-//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.7_@solidjs+web@2.0.0-rc.8_solid-js@2.0.0-rc.8__solid-js@2.0.0-rc.8/node_modules/@tanstack/solid-router/dist/source/Matches.jsx
+//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.8_@solidjs+web@2.0.0-rc.9_solid-js@2.0.0-rc.9__solid-js@2.0.0-rc.9/node_modules/@tanstack/solid-router/dist/source/Matches.jsx
 var NearestMatchContext = nearestMatchContext;
 function Matches() {
 	const OptionalWrapper = useRouter().options.InnerWrap || SafeFragment;
@@ -1124,7 +1154,7 @@ function MatchesInner() {
 }
 
 //#endregion
-//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.7_@solidjs+web@2.0.0-rc.8_solid-js@2.0.0-rc.8__solid-js@2.0.0-rc.8/node_modules/@tanstack/solid-router/dist/source/routerStores.js
+//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.8_@solidjs+web@2.0.0-rc.9_solid-js@2.0.0-rc.9__solid-js@2.0.0-rc.9/node_modules/@tanstack/solid-router/dist/source/routerStores.js
 var getStoreFactory = (opts) => {
 	if (false ?? opts.isServer) return {
 		createMutableStore: createNonReactiveMutableStore,
@@ -1171,7 +1201,7 @@ var getStoreFactory = (opts) => {
 };
 
 //#endregion
-//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.7_@solidjs+web@2.0.0-rc.8_solid-js@2.0.0-rc.8__solid-js@2.0.0-rc.8/node_modules/@tanstack/solid-router/dist/source/registryTransfer.js
+//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.8_@solidjs+web@2.0.0-rc.9_solid-js@2.0.0-rc.9__solid-js@2.0.0-rc.9/node_modules/@tanstack/solid-router/dist/source/registryTransfer.js
 var MATCH_KEY_PREFIX = "tsr:";
 function serializeMatchTransfer(router) {
 	if (router.serverSsr) return;
@@ -1246,7 +1276,7 @@ function applyTransferredMatch(match, entry) {
 }
 
 //#endregion
-//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.7_@solidjs+web@2.0.0-rc.8_solid-js@2.0.0-rc.8__solid-js@2.0.0-rc.8/node_modules/@tanstack/solid-router/dist/source/router.js
+//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.8_@solidjs+web@2.0.0-rc.9_solid-js@2.0.0-rc.9__solid-js@2.0.0-rc.9/node_modules/@tanstack/solid-router/dist/source/router.js
 var createRouter = (options) => {
 	return new Router(options);
 };
@@ -1258,7 +1288,33 @@ var Router = class extends RouterCore {
 };
 
 //#endregion
-//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.7_@solidjs+web@2.0.0-rc.8_solid-js@2.0.0-rc.8__solid-js@2.0.0-rc.8/node_modules/@tanstack/solid-router/dist/source/RouterProvider.jsx
+//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.8_@solidjs+web@2.0.0-rc.9_solid-js@2.0.0-rc.9__solid-js@2.0.0-rc.9/node_modules/@tanstack/solid-router/dist/source/flightData.js
+function setupFlightDataConsumer(router) {
+	return subscribeFlightData((_data, { response }) => applyResponseMetadata(router, response));
+}
+function applyResponseMetadata(router, response) {
+	const carried = decodeRedirectHeaderValue(response.headers.get(REDIRECT_HEADER));
+	const declared = response.headers.get(REVALIDATE_HEADER);
+	if (!carried && declared === null) return;
+	const reload = declared === null || declared.split(",").some(Boolean);
+	const target = carried ? new URL(carried.url) : void 0;
+	const origin = router.options.origin ?? window.location.origin;
+	if (target && target.origin !== origin) {
+		router.navigate({
+			href: target.href,
+			replace: true
+		});
+		return;
+	}
+	if (target) router.navigate({
+		href: target.pathname + target.search + target.hash,
+		replace: true
+	}).catch(console.error);
+	if (reload) router.invalidate().catch(console.error);
+}
+
+//#endregion
+//#region node_modules/.pnpm/@tanstack+solid-router@2.0.0-rc.8_@solidjs+web@2.0.0-rc.9_solid-js@2.0.0-rc.9__solid-js@2.0.0-rc.9/node_modules/@tanstack/solid-router/dist/source/RouterProvider.jsx
 var RouterContext = routerContext;
 function RouterContextProvider({ router, children, ...rest }) {
 	if (Object.keys(rest).length > 0) runWithOwner(null, () => {
@@ -1272,6 +1328,7 @@ function RouterContextProvider({ router, children, ...rest }) {
 		});
 	});
 	const ready = createMemo(() => (false ?? router.isServer) && !router._serverResult ? router.load().then(() => true) : true);
+	if (!(false ?? router.isServer)) onCleanup(setupFlightDataConsumer(router));
 	const OptionalWrapper = router.options.Wrap || SafeFragment;
 	return createComponent(OptionalWrapper, { get children() {
 		return createComponent(RouterContext, {

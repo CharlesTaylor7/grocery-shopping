@@ -1,11 +1,11 @@
-import { _ as untrack, a as flatten, b as flush, c as createEffect$1, d as createSignal$1, f as onCleanup, g as runWithOwner, h as setContext, i as createErrorBoundary$1, l as createMemo$1, m as getContext, n as mergeSources, o as mapArray, r as omit, s as $PROXY, u as createRenderEffect$1, v as createRoot, y as getOwner } from "./signals-DtCRfAjh.js";
+import { C as untrack, D as flush, E as ROOT_ERROR_HOOK, S as runWithOwner, T as getOwner, _ as createSignal$1, a as resolvedTable, b as getContext, c as sourceKeys, d as flatten, f as mapArray, g as createRenderEffect$1, h as createMemo$1, i as omit, l as viewOf, m as createEffect$1, n as hasStaticKeys, o as sourceGet, p as $PROXY, s as sourceHas, t as OmitView, u as createErrorBoundary$1, v as onCleanup, w as createRoot$1, x as setContext } from "./signals-DUem2IUF.js";
 
-//#region node_modules/.pnpm/solid-js@2.0.0-rc.8/node_modules/solid-js/dist/solid.js
+//#region node_modules/.pnpm/solid-js@2.0.0-rc.9/node_modules/solid-js/dist/solid.js
 var IS_DEV = false;
 function createContext(defaultValue, options) {
 	const id = Symbol(options && options.name || "");
 	function provider(props) {
-		return createRoot(() => {
+		return createRoot$1(() => {
 			setContext(provider, props.value);
 			return children(() => props.children);
 		});
@@ -34,6 +34,7 @@ var sharedConfig = {
 	registry: void 0,
 	done: false
 };
+var _createRoot;
 var _createMemo;
 var _createSignal;
 var _createErrorBoundary;
@@ -46,6 +47,7 @@ var createSignal = (...args) => {
 	return (_createSignal || createSignal$1)(...args);
 };
 var createErrorBoundary = (...args) => (_createErrorBoundary || createErrorBoundary$1)(...args);
+var createRoot = (...args) => (_createRoot || createRoot$1)(...args);
 var createRenderEffect = (...args) => (_createRenderEffect || createRenderEffect$1)(...args);
 var createEffect = (...args) => (_createEffect || createEffect$1)(...args);
 function createComponent(Comp, props, name) {
@@ -132,9 +134,10 @@ function Errored(props) {
 		return typeof f === "function" && f.length ? f(err, reset) : f;
 	});
 }
+var OBSERVE = void 0;
 
 //#endregion
-//#region node_modules/.pnpm/@solidjs+web@2.0.0-rc.8_solid-js@2.0.0-rc.8/node_modules/@solidjs/web/dist/web.js
+//#region node_modules/.pnpm/@solidjs+web@2.0.0-rc.9_solid-js@2.0.0-rc.9/node_modules/@solidjs/web/dist/web.js
 var DOMWithState = {
 	INPUT: {
 		value: 1,
@@ -419,8 +422,9 @@ function reconcileArrays(parentNode, a, b, marker) {
 		}
 	}
 }
-var FLASH_COOKIE = "flash";
-var FLASH_MATCHER = new RegExp(`(?:^|;\\s*)${FLASH_COOKIE}=([^;]+)`);
+var FLASH_COOKIE$1 = "flash";
+var FLASH_MATCHER$1 = new RegExp(`(?:^|;\\s*)${FLASH_COOKIE$1}=([^;]+)`);
+var EVENT_KEY = "_$$";
 var $$EVENT_OWNER = "_$SOLID_EVENT_OWNER";
 var $$EVENT_TUPLE = Symbol();
 var hasOwn = Object.prototype.hasOwnProperty;
@@ -433,6 +437,7 @@ function render(code, element, init, options = {}) {
 	try {
 		createRoot((dispose) => {
 			disposer = dispose;
+			if (options.onError) getOwner()[ROOT_ERROR_HOOK] = options.onError;
 			if (element === document) {
 				const tree = code();
 				effect(() => flatten(tree), () => {});
@@ -588,7 +593,7 @@ function className(node, value, prev) {
 }
 function addEvent(node, name, handler, delegate) {
 	if (delegate) {
-		const key = `$$${name}`;
+		const key = EVENT_KEY + name;
 		let data;
 		if (Array.isArray(handler)) {
 			data = handler[1];
@@ -645,7 +650,7 @@ function readShallow(value) {
 	if (value === null || typeof value !== "object") return value;
 	if (Array.isArray(value)) return value.map(readShallow);
 	if (value[$PROXY] !== value) return value;
-	const keys = ownKeys(value);
+	const keys = sourceKeys(value, 2);
 	const out = {};
 	for (let i = 0; i < keys.length; i++) {
 		const k = keys[i];
@@ -653,41 +658,107 @@ function readShallow(value) {
 	}
 	return out;
 }
-function ownKeys(o) {
-	return o[$PROXY] === o ? Reflect.ownKeys(o) : Object.keys(o);
-}
-function spread(node, props, skipChildren) {
+function spread(node, props, skipChildren, skip) {
 	const prevProps = {};
-	const get = () => (typeof props === "function" ? props() : props) ?? {};
-	if (!skipChildren) insert(node, () => {
-		const source = get();
-		return hasOwn.call(source, "children") ? source.children : void 0;
-	});
+	const apply = (newProps) => {
+		const r = newProps.ref;
+		if (r !== prevProps.ref && (typeof r === "function" || Array.isArray(r))) ref(() => r, node);
+		assign(node, newProps, true, prevProps, true);
+	};
+	if (Array.isArray(props)) {
+		if (!skipChildren && !(skip !== void 0 && skip("children"))) insert(node, () => {
+			for (let i = props.length - 1; i >= 0; i--) {
+				const s = resolveSource(props[i]);
+				if (s != null && entryHas(s, "children")) return entryGet(s, "children");
+			}
+		});
+		effect(() => collectSources({}, props, void 0, skip), apply);
+		return prevProps;
+	}
+	if (!skipChildren && !(skip !== void 0 && skip("children"))) {
+		if (typeof props !== "function" && props != null && hasStaticKeys(props)) {
+			const desc = Object.getOwnPropertyDescriptor(props, "children");
+			if (desc !== void 0) {
+				if (desc.get === void 0) insert(node, desc.value);
+				else insert(node, () => props.children);
+			}
+		} else insert(node, () => {
+			const source = resolveSource(props);
+			return source != null && entryHas(source, "children") ? entryGet(source, "children") : void 0;
+		});
+	}
 	effect(() => {
-		const source = get();
-		const r = hasOwn.call(source, "ref") && source.ref;
-		(typeof r === "function" || Array.isArray(r)) && ref(() => r, node);
-	}, () => {});
-	effect(() => {
-		const source = get();
+		const source = resolveSource(props);
 		const newProps = {};
-		const sources = mergeSources(source);
-		if (sources !== void 0) for (let i = 0; i < sources.length; i++) {
-			let s = sources[i];
-			if (typeof s === "function") s = s();
-			if (s != null) collectProps(newProps, s);
+		const table = resolvedTable(source);
+		if (table !== void 0) return collectTable(newProps, table, skip);
+		if (source != null) {
+			const view = viewOf(source);
+			if (view instanceof OmitView) collectProps(newProps, view, 1, skip);
+			else if (view !== void 0) collectSources(newProps, view.sources, view.kinds, skip);
+			else collectProps(newProps, source, $PROXY in source ? 2 : 0, skip);
 		}
-		else collectProps(newProps, source);
 		return newProps;
-	}, (props) => assign(node, props, true, prevProps, true));
+	}, apply);
 	return prevProps;
 }
-function collectProps(out, s) {
-	const keys = ownKeys(s);
-	for (let i = 0; i < keys.length; i++) {
+function collectTable(out, table, skip) {
+	for (const [prop, leaf] of table) {
+		if (typeof prop !== "string" || prop === "children") continue;
+		if (skip !== void 0 && skip(prop)) continue;
+		const v = leaf[prop];
+		out[prop] = prop === "style" || prop === "class" ? readShallow(v) : v;
+	}
+	return out;
+}
+function resolveSource(s) {
+	return typeof s === "function" ? s() : s;
+}
+function entryHas(s, key) {
+	const view = viewOf(s);
+	return view instanceof OmitView ? sourceHas(view, 1, key) : key in s;
+}
+function entryGet(s, key) {
+	const view = viewOf(s);
+	return view instanceof OmitView ? sourceGet(view, 1, key) : s[key];
+}
+function collectSources(out, sources, kinds, skip) {
+	const resolved = [];
+	const resolvedKinds = [];
+	for (let i = 0; i < sources.length; i++) pushEntry(resolved, resolvedKinds, sources[i], kinds !== void 0 ? kinds[i] : 3);
+	for (let i = 0; i < resolved.length; i++) collectProps(out, resolved[i], resolvedKinds[i], skip, resolved, resolvedKinds, i + 1);
+	return out;
+}
+function pushEntry(resolved, kinds, s, kind) {
+	if (kind !== 3) {
+		resolved.push(s);
+		kinds.push(kind);
+		return;
+	}
+	s = resolveSource(s);
+	if (s == null) return;
+	const view = viewOf(s);
+	if (view instanceof OmitView) {
+		resolved.push(view);
+		kinds.push(1);
+	} else if (view !== void 0) {
+		const f = view.sources, k = view.kinds;
+		for (let j = 0; j < f.length; j++) pushEntry(resolved, kinds, f[j], k[j]);
+	} else {
+		resolved.push(s);
+		kinds.push($PROXY in s ? 2 : 0);
+	}
+}
+function collectProps(out, s, kind, skip, later, laterKinds, from) {
+	const keys = sourceKeys(s, kind);
+	outer: for (let i = 0; i < keys.length; i++) {
 		const prop = keys[i];
-		if (typeof prop !== "string" || prop === "children" || prop === "ref") continue;
-		const v = s[prop];
+		if (typeof prop !== "string" || prop === "children") continue;
+		if (skip !== void 0 && skip(prop)) continue;
+		if (later !== void 0) {
+			for (let j = from; j < later.length; j++) if (sourceHas(later[j], laterKinds[j], prop)) continue outer;
+		}
+		const v = sourceGet(s, kind, prop);
 		out[prop] = prop === "style" || prop === "class" ? readShallow(v) : v;
 	}
 }
@@ -765,8 +836,54 @@ function getNextElement(template) {
 	sharedConfig.registry.delete(key);
 	return node;
 }
+function runHydrationEvents() {
+	if (sharedConfig.events && !sharedConfig.events.queued) {
+		queueMicrotask(() => {
+			const { completed, events } = sharedConfig;
+			if (!events) return;
+			events.queued = false;
+			while (events.length) {
+				const [el, e] = events[0];
+				if (!completed.has(el)) return;
+				events.shift();
+				let matchContainer, matchState, matchDistance, matches;
+				for (const [container, state] of delegatedContainers) {
+					if (!state.handlers.has(e.type)) continue;
+					const entry = findOwner(e.target, state);
+					if (!entry) continue;
+					if (matchContainer) {
+						if (!matches) matches = [{
+							container: matchContainer,
+							state: matchState,
+							distance: matchDistance
+						}];
+						matches.push({
+							container,
+							state,
+							distance: entry.distance
+						});
+					} else {
+						matchContainer = container;
+						matchState = state;
+						matchDistance = entry.distance;
+					}
+				}
+				if (matches) {
+					matches.sort((a, b) => a.distance - b.distance);
+					for (let i = 0; i < matches.length; i++) eventHandler(e, matches[i].container, matches[i].state);
+				} else if (matchContainer) eventHandler(e, matchContainer, matchState);
+			}
+			if (sharedConfig.done) {
+				sharedConfig.events = _$HY.events = null;
+				sharedConfig.completed = _$HY.completed = null;
+			}
+		});
+		sharedConfig.events.queued = true;
+	}
+}
 function isHydrating(node) {
 	if (!sharedConfig.hydrating) return false;
+	if (sharedConfig.isClaiming && !sharedConfig.isClaiming()) return false;
 	if (!node || node.isConnected) return true;
 	const roots = sharedConfig.claimRoots;
 	if (roots) {
@@ -847,7 +964,7 @@ function eventHandler(e, container, state) {
 	if (owner && owner === resumeNode) return;
 	e[$$EVENT_OWNER] = owner || true;
 	let node = resumeNode || e.target;
-	const key = `$$${e.type}`;
+	const key = EVENT_KEY + e.type;
 	const oriTarget = e.target;
 	const boundary = owner || container || e.currentTarget;
 	const retarget = (value) => Object.defineProperty(e, "target", {
@@ -1023,11 +1140,13 @@ function cleanChildren(parent, current, marker, replacement) {
 function getHydrationKey() {
 	return sharedConfig.getNextContextId();
 }
+var REVALIDATE_HEADER = "X-Revalidate";
 var COMPONENT_BINDING = Symbol.for("solid.component-binding");
 function bindingOf(value) {
 	return value !== null && (typeof value === "function" || typeof value === "object") && value[COMPONENT_BINDING] || void 0;
 }
-function dynamic(source, _options) {
+function dynamic(source, options) {
+	if (options?.static) return staticDynamic(untrack(source));
 	let latest = 0;
 	const sites = /* @__PURE__ */ new Set();
 	let deliveredAddress;
@@ -1062,21 +1181,79 @@ function dynamic(source, _options) {
 					}
 					return untrack(() => component(props));
 				}
-				case "string":
-					const el = sharedConfig.hydrating ? getNextElement() : createElement(component, untrack(() => props.is));
-					spread(el, props);
-					return el;
+				case "string": return staticElement(component, props);
 			}
 		});
 	};
+}
+function staticDynamic(component) {
+	if (typeof component === "function") {
+		const binding = bindingOf(component);
+		if (binding) {
+			const address = () => binding.address;
+			return (props) => untrack(() => binding.component(props, address));
+		}
+		return (props) => untrack(() => component(props));
+	}
+	if (typeof component === "string") return (props) => staticElement(component, props);
+	return () => void 0;
+}
+function staticElement(tag, props) {
+	const hydrating = sharedConfig.hydrating;
+	const el = hydrating ? getNextElement() : createElement(tag, untrack(() => props.is), untrack(() => props.xmlns));
+	spread(el, props);
+	if (hydrating) runHydrationEvents();
+	return el;
 }
 function Dynamic(props) {
 	const Comp = dynamic(() => props.component);
 	return createComponent(Comp, omit(props, "component"));
 }
-function createElement(tagName, is = void 0) {
-	return SVGElements.has(tagName) ? document.createElementNS(Namespaces.svg, tagName) : MathMLElements.has(tagName) ? document.createElementNS(Namespaces.mathml, tagName) : document.createElement(tagName, { is });
+function createElement(tagName, is = void 0, xmlns = void 0) {
+	return xmlns ? document.createElementNS(xmlns, tagName, { is }) : SVGElements.has(tagName) ? document.createElementNS(Namespaces.svg, tagName) : MathMLElements.has(tagName) ? document.createElementNS(Namespaces.mathml, tagName) : document.createElement(tagName, { is });
 }
 
 //#endregion
-export { createSignal as C, createMemo as S, useContext as T, Switch as _, effect as a, createContext as b, ref as c, spread as d, template as f, Show as g, Match as h, delegateEvents as i, render as l, For as m, addEvent as n, insert as o, Errored as p, claimElement as r, memo as s, Dynamic as t, setAttribute as u, children as v, sharedConfig as w, createEffect as x, createComponent as y };
+//#region node_modules/.pnpm/@solidjs+web@2.0.0-rc.9_solid-js@2.0.0-rc.9/node_modules/@solidjs/web/server-functions/dist/client.js
+var FLASH_COOKIE = "flash";
+var FLASH_MATCHER = new RegExp(`(?:^|;\\s*)${FLASH_COOKIE}=([^;]+)`);
+var UNNAMED_FLIGHT_SOURCE = "true";
+var flightConfig = { consumers: /* @__PURE__ */ new Map() };
+function assertFlightSource(source) {
+	if (source === UNNAMED_FLIGHT_SOURCE || source === "" || source.includes(",")) throw new TypeError(`Invalid flight data source id "${source}": ids ride the ${SINGLE_FLIGHT_HEADER} header as a comma-separated list, and "true" is reserved for the unnamed registration (the bare consumer/hook signatures).`);
+}
+function subscribeFlightData(sourceOrConsumer, maybeConsumer) {
+	const named = typeof sourceOrConsumer === "string";
+	if (named) assertFlightSource(sourceOrConsumer);
+	const source = named ? sourceOrConsumer : UNNAMED_FLIGHT_SOURCE;
+	const consumer = named ? maybeConsumer : sourceOrConsumer;
+	flightConfig.consumers.set(source, consumer);
+	return () => {
+		if (flightConfig.consumers.get(source) === consumer) flightConfig.consumers.delete(source);
+	};
+}
+var REDIRECT_HEADER = "X-Server-Function-Redirect";
+function decodeRedirectHeaderValue(value) {
+	if (typeof value !== "string") return void 0;
+	const at = value.indexOf(" ");
+	if (at < 0) return void 0;
+	const status = Number(value.slice(0, at));
+	const url = value.slice(at + 1);
+	if (!Number.isInteger(status) || !url) return void 0;
+	if (status !== 301 && status !== 302 && status !== 303 && status !== 307 && status !== 308) return void 0;
+	let parsed;
+	try {
+		parsed = new URL(url);
+	} catch {
+		return;
+	}
+	if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return void 0;
+	return {
+		status,
+		url
+	};
+}
+var SINGLE_FLIGHT_HEADER = "X-Single-Flight";
+
+//#endregion
+export { useContext as A, createComponent as C, createRoot as D, createMemo as E, createSignal as O, children as S, createEffect as T, Errored as _, REVALIDATE_HEADER as a, Show as b, delegateEvents as c, memo as d, ref as f, template as g, spread as h, Dynamic as i, sharedConfig as k, effect as l, setAttribute as m, decodeRedirectHeaderValue as n, addEvent as o, render as p, subscribeFlightData as r, claimElement as s, REDIRECT_HEADER as t, insert as u, For as v, createContext as w, Switch as x, Match as y };
